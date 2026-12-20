@@ -214,3 +214,17 @@ button:disabled { opacity: .45; cursor: default; }
   0%, 100% { box-shadow: 0 0 0 0 rgba(31,116,224,0); }
   50% { box-shadow: 0 0 0 3px rgba(31,116,224,.55), 0 0 18px rgba(31,116,224,.35); }
 }
+
+/* sample files for screens too narrow for the floating folders */
+.samples { display: none; margin-top: 10px; }
+.samples-label { display: block; font-size: 12px; color: var(--color-text-muted); margin-bottom: 6px; }
+.samples-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px 5px 8px; background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: 99px; font: inherit; font-size: 13px; color: var(--color-text); }
+.chip:hover:not(:disabled) { background: var(--color-accent-soft); border-color: var(--color-folder-back); }
+.chip small { font: 11px var(--font-mono); color: var(--color-text-muted); }
+.hint-narrow { display: none; }
+@media (max-width: 1300px) {
+  .samples { display: block; }
+  .hint-wide { display: none; }
+  .hint-narrow { display: inline; }
+}

@@ -23,7 +23,7 @@ const FOLDERS = [
   { name: "Music", side: "right", top: 66, size: 66, x: [-0.12, 0.1, -0.08], y: [-14, 8, -26], r: [-5, 7, -4], dur: 41, delay: 3 },
 ] as const;
 
-function FolderIcon({ size, id }: { size: number; id: string }) {
+export function FolderIcon({ size, id }: { size: number; id: string }) {
   return (
     <svg className="folder-icon" width={size} height={size * 0.82} viewBox="0 0 64 52" aria-hidden="true">
       <defs>

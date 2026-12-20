@@ -2,6 +2,7 @@ import Bubbles from "./components/Bubbles";
 import FloatingFolders from "./components/FloatingFolders";
 import DropZone from "./components/DropZone";
 import FileList from "./components/FileList";
+import SampleChips from "./components/SampleChips";
 import Timeline from "./components/Timeline";
 import Visualizer from "./components/Visualizer";
 import { formatSeconds } from "./format";
@@ -42,6 +43,7 @@ export default function App() {
       <main className="layout">
         <div className="panel">
           <DropZone onFiles={up.addFiles} disabled={stats.running} />
+          <SampleChips onFiles={up.addFiles} disabled={stats.running} />
 
           <div className="controls">
             <div className="buttons">

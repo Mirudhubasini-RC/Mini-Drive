@@ -53,7 +53,7 @@ export default function DropZone({ onFiles, disabled }: Props) {
         </svg>
         <p className="drop-title">{over ? "Release to add" : "Drag and drop any files"}</p>
         <p className="drop-sub">or <span className="link">choose from your computer</span></p>
-        <p className="drop-hint">No file handy? Drag a floating folder in here.</p>
+        <p className="drop-hint"><span className="hint-wide">No file handy? Drag a floating folder in here.</span><span className="hint-narrow">No file handy? Tap a sample below.</span></p>
       </div>
       <input ref={input} type="file" multiple hidden onChange={(e) => { take(e.target.files); e.target.value = ""; }} />
     </div>
