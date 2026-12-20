@@ -99,7 +99,8 @@ button:disabled { opacity: .45; cursor: default; }
 .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; font-size: 11px; color: var(--color-text-muted); }
 .legend span { display: inline-flex; align-items: center; gap: 5px; }
 
-@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.panel, .viz, .story { min-width: 0; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
 /* floating background */
@@ -152,7 +153,31 @@ button:disabled { opacity: .45; cursor: default; }
 .ev.ok .note { background: var(--color-success-soft); color: var(--color-success); }
 @keyframes draw { from { transform: scaleX(0); } }
 @keyframes drop-in { from { opacity: 0; transform: translateY(8px); } }
-@media (max-width: 640px) { .ev-time { width: 90px; } .ev-time em, .ev-time strong { display: none; } .story-ends { margin-left: 104px; } .story-list::before { left: 118px; } }
+@media (max-width: 640px) {
+  .page { padding: 20px 12px 40px; }
+  .steps { gap: 8px; flex-direction: column; }
+  .step small { display: block; margin-left: 0; }
+  .story { padding: 12px; }
+  /* messages stack: who/when on top, then the arrows across the full width with the words above each arrow */
+  .story-ends { margin: 0; padding: 0 2px; }
+  .story-list::before { left: 56px; }
+  .story-list::after { right: 38px; }
+  .ev { flex-direction: column; gap: 2px; padding: 10px 0 6px; }
+  .ev-time { width: auto; display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 0 2px; }
+  .ev-time em { display: inline; }
+  .ev-time strong { display: block; flex-basis: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ev-body { padding: 0 38px 0 56px; gap: 0; }
+  .arrow { height: auto; min-height: 36px; padding-bottom: 14px; align-items: flex-start; }
+  .arrow::before { top: auto; bottom: 7px; margin-top: 0; }
+  .arrow::after { top: auto; bottom: 2px; margin-top: 0; }
+  .lbl { max-width: 100%; white-space: normal; overflow: visible; background: transparent; padding: 0 2px; text-align: center; font-size: 13px; line-height: 1.3; }
+  .verb { margin-right: 6px; }
+  .note-row { padding: 0 4px; }
+  .note { white-space: normal; text-align: center; }
+  .ev-time { align-self: flex-start; max-width: 100%; position: relative; z-index: 1; background: var(--color-surface); padding: 0 4px; }
+  .tiles { grid-template-columns: repeat(2, 1fr); }
+  .tile:last-child { grid-column: 1 / -1; }
+}
 .legend .cell { width: 12px; height: 12px; border-radius: 3px; }
 
 /* floating Mac folders across the whole screen */

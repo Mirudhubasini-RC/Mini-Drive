@@ -1,5 +1,5 @@
 export function formatBytes(n: number): string {
-  if (n < 1024) return `${n} B`;
+  if (n < 1024) return `${n}\u00a0B`;
   const units = ["KB", "MB", "GB", "TB"];
   let v = n / 1024;
   let i = 0;
@@ -7,7 +7,7 @@ export function formatBytes(n: number): string {
     v /= 1024;
     i++;
   }
-  return `${v.toFixed(v >= 100 ? 0 : 1)} ${units[i]}`;
+  return `${v.toFixed(v >= 100 ? 0 : 1)}\u00a0${units[i]}`;
 }
 
 export function formatSpeed(bytesPerSec: number): string {

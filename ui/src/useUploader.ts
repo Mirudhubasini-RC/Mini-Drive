@@ -96,7 +96,7 @@ export function useUploader() {
       throw new Error("could not start");
     }
     const { id } = (await start.json()) as { id: string };
-    exchange(n, name, "POST", `I want to upload ${name} (${formatBytes(item.file.size)})`, `Here is your upload ID: ${id.slice(0, 8)}`, "ok");
+    exchange(n, name, "POST", `I want to upload this file (${formatBytes(item.file.size)})`, `Here is your upload ID: ${id.slice(0, 8)}`, "ok");
 
     let offset = 0;
     let done = false;
