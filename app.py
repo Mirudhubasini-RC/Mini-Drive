@@ -37,6 +37,11 @@ def home():
     return send_from_directory(UI if UI.exists() else HERE, "index.html")
 
 
+@app.get("/favicon.svg")
+def favicon():
+    return send_from_directory(UI if UI.exists() else HERE / "ui" / "public", "favicon.svg")
+
+
 @app.get("/assets/<path:name>")
 def assets(name):
     return send_from_directory(UI / "assets", name)
