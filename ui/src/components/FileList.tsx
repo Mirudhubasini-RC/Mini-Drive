@@ -44,7 +44,7 @@ export default function FileList({ items, running, onRemove }: Props) {
             {!running && it.status !== "done" ? (
               <button className="x" onClick={() => onRemove(it.id)} aria-label={`Remove ${it.file.name}`}>×</button>
             ) : (
-              <span className="tick">{it.status === "done" ? "Done" : ""}</span>
+              <span className="tick">{it.status === "done" ? "✓" : ""}</span>
             )}
           </li>
         );

@@ -56,9 +56,9 @@ button:disabled { opacity: .45; cursor: default; }
 .is-done .sub { color: var(--color-success); }
 .is-retrying .sub { color: var(--color-warning); }
 .is-failed .sub { color: var(--color-danger); }
-.x { background: none; border: 0; font-size: 18px; color: var(--color-text-faint); line-height: 1; padding: 2px 6px; }
+.x { flex: none; width: 24px; background: none; border: 0; font-size: 18px; color: var(--color-text-faint); line-height: 1; padding: 2px 0; text-align: center; }
 .x:hover { color: var(--color-text); }
-.tick { font-size: 12px; color: var(--color-success); flex: none; }
+.tick { flex: none; width: 24px; font-size: 16px; color: var(--color-success); text-align: center; }
 
 /* visualizer */
 .viz h2 { font-size: 14px; font-weight: 600; margin-bottom: 12px; }
