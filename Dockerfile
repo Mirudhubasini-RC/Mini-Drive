@@ -27,4 +27,5 @@ COPY --from=ui /ui/dist ./ui_dist
 ENV STATE_DIR=/tmp/state
 
 # What to run when the container starts: 1 process with 16 threads
-CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "1", "--threads", "16", "app:app"]
+# Render tells us which port to use through $PORT; on your laptop it falls back to 8000
+CMD ["sh", "-c", "gunicorn --bind 0.0.0.0:${PORT:-8000} --workers 1 --threads 16 app:app"]

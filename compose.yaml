@@ -5,3 +5,4 @@ services:
       - "127.0.0.1:8000:8000"   # your laptop's door 8000 -> container's door 8000
     environment:
       NETWORK_DELAY_MS: "200"   # pretend internet delay for every chunk
+      MAX_FILE_MB: "100"        # biggest file the server accepts

@@ -1,4 +1,5 @@
 import Bubbles from "./components/Bubbles";
+import FloatingFolders from "./components/FloatingFolders";
 import DropZone from "./components/DropZone";
 import FileList from "./components/FileList";
 import Timeline from "./components/Timeline";
@@ -25,6 +26,7 @@ export default function App() {
   return (
     <>
     <Bubbles />
+    <FloatingFolders onFiles={up.addFiles} disabled={stats.running} />
     <div className="page">
       <header className="app-header">
         <h1>Mini Drive</h1>

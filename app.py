@@ -22,6 +22,7 @@ HERE = Path(__file__).parent
 STATE = Path(os.environ.get("STATE_DIR", HERE / "state"))
 DELAY = int(os.environ.get("NETWORK_DELAY_MS", "200")) / 1000
 STATE.mkdir(parents=True, exist_ok=True)
+MAX_FILE = int(os.environ.get("MAX_FILE_MB", "100")) * 1024 * 1024  # refuse giant files
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024  # refuse giant chunks
@@ -51,6 +52,8 @@ def forget_old_uploads():
 def start_upload():
     info = request.get_json()
     name = secure_filename(str(info["name"])) or "file"
+    if int(info["size"]) > MAX_FILE:
+        return jsonify(error=f"files over {MAX_FILE // 1024 // 1024} MB are not accepted"), 413
     upload_id = str(uuid.uuid4())
     forget_old_uploads()
     (STATE / f"{upload_id}.json").write_text(
