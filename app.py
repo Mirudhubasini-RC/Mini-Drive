@@ -37,6 +37,11 @@ def home():
     return send_from_directory(UI if UI.exists() else HERE, "index.html")
 
 
+@app.get("/health")
+def health():
+    return jsonify(ok=True)  # a tiny page for uptime pingers to call
+
+
 @app.get("/favicon.svg")
 def favicon():
     return send_from_directory(UI if UI.exists() else HERE / "ui" / "public", "favicon.svg")
