@@ -1,6 +1,6 @@
 # Mini Drive
 
-A small Google Drive-style uploader. It sends files in chunks, uploads several at once, and resumes after a dropped connection, with a live view of what happens between the browser and the server.
+A small Google Drive-style uploader and visualizer. Nothing is stored: the server receives every chunk and then discards it. It sends files in chunks, uploads several at once, and resumes after a dropped connection, with a live view of what happens between the browser and the server.
 
 ## What it does
 
@@ -48,7 +48,7 @@ Open http://localhost:5173. The page forwards its upload calls to the server on 
 | 2 | `PUT /uploads/<id>?offset=N` | "Here are the bytes starting at position N." Repeated for every chunk. |
 | 3 | `GET /uploads/<id>` | "My wifi died. How much do you already have?" |
 
-If a chunk arrives at the wrong position, the server answers `409` and says where to continue. The size of the half-finished file on disk is the progress, so the server tracks nothing else.
+If a chunk arrives at the wrong position, the server answers `409` and says where to continue. The server keeps only a tiny note per upload (how many bytes arrived). The file contents are thrown away, so nothing is stored.
 
 ## Try these
 
@@ -59,11 +59,7 @@ If a chunk arrives at the wrong position, the server answers `409` and says wher
 
        docker compose exec server python experiment.py
 
-5. **See what a volume does.** Run `docker compose down`, then `docker compose up`. Your files are still there:
-
-       docker compose exec server ls /data/done
-
-6. **Change a setting without touching code.** In `compose.yaml` set `NETWORK_DELAY_MS` to "1000", then run `docker compose up` again.
+5. **Change a setting without touching code.** In `compose.yaml` set `NETWORK_DELAY_MS` to "1000", then run `docker compose up` again.
 
 ## What each file does
 
@@ -78,7 +74,7 @@ If a chunk arrives at the wrong position, the server answers `409` and says wher
 | `experiment.py` | The stopwatch test: threads vs processes. |
 | `requirements.txt` | The Python packages we need. |
 | `Dockerfile` | Builds the React page, then packs it with the server into one image. |
-| `compose.yaml` | How to run it: port, settings, storage. |
+| `compose.yaml` | How to run it: port and settings. |
 
 ## Docker commands worth remembering
 
@@ -88,7 +84,6 @@ If a chunk arrives at the wrong position, the server answers `409` and says wher
 | `docker compose ps` | What is running? |
 | `docker compose logs -f` | Show me what it is printing |
 | `docker compose exec server sh` | Let me step inside the container |
-| `docker compose down` | Stop and delete the container, keep the files |
-| `docker compose down -v` | Same, but delete the uploaded files too |
+| `docker compose down` | Stop and delete the container |
 
-This is for learning on your own computer. It has no login, so don't put it on the internet as it is.
+This is for learning on your own computer. Files are never saved, but it still has no login or size limit, so think twice before putting it on the internet.

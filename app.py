@@ -1,6 +1,7 @@
-"""Mini uploader server: receives files in small pieces ("chunks").
+"""Mini uploader server: receives files in small pieces ("chunks") and throws the bytes away.
 
-The idea is the same as Google's public "resumable upload" recipe:
+This is a visualizer, so nothing is stored. The server only remembers how far each
+upload got, which is all that "resume" needs.
   1. POST /uploads        -> "I want to send cat.jpg, 5 MB"  -> server gives an id
   2. PUT  /uploads/<id>   -> "here are bytes 0 to 1048575"   (repeat until done)
   3. GET  /uploads/<id>   -> "my wifi died, how much do you already have?"
@@ -18,11 +19,9 @@ from werkzeug.utils import secure_filename
 HERE = Path(__file__).parent
 # Settings come from environment variables, so Docker can change them
 # without anybody editing this code.
-DATA = Path(os.environ.get("DATA_DIR", HERE / "data"))
+STATE = Path(os.environ.get("STATE_DIR", HERE / "state"))
 DELAY = int(os.environ.get("NETWORK_DELAY_MS", "200")) / 1000
-PARTS, DONE = DATA / "parts", DATA / "done"
-PARTS.mkdir(parents=True, exist_ok=True)
-DONE.mkdir(parents=True, exist_ok=True)
+STATE.mkdir(parents=True, exist_ok=True)
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024  # refuse giant chunks
@@ -42,29 +41,28 @@ def assets(name):
     return send_from_directory(UI / "assets", name)
 
 
+def forget_old_uploads():
+    for f in STATE.glob("*.json"):
+        if time.time() - f.stat().st_mtime > 3600:
+            f.unlink(missing_ok=True)
+
+
 @app.post("/uploads")
 def start_upload():
     info = request.get_json()
     name = secure_filename(str(info["name"])) or "file"
     upload_id = str(uuid.uuid4())
-    (PARTS / f"{upload_id}.json").write_text(
-        json.dumps({"name": name, "size": int(info["size"])}))
-    (PARTS / f"{upload_id}.part").touch()
+    forget_old_uploads()
+    (STATE / f"{upload_id}.json").write_text(
+        json.dumps({"name": name, "size": int(info["size"]), "received": 0, "done": False}))
     print(f"START  {name}", flush=True)
     return jsonify(id=upload_id, received=0), 201
 
 
 def status_of(upload_id):
-    """The size of the half-finished file IS our progress. Nothing else to track."""
-    info_file = PARTS / f"{upload_id}.json"
-    if not info_file.exists():
-        return None
-    info = json.loads(info_file.read_text())
-    part = PARTS / f"{upload_id}.part"
-    finished = not part.exists()
-    info["received"] = info["size"] if finished else part.stat().st_size
-    info["done"] = finished
-    return info
+    """Just a tiny note: how many bytes have arrived so far."""
+    note = STATE / f"{upload_id}.json"
+    return json.loads(note.read_text()) if note.exists() else None
 
 
 @app.get("/uploads/<uuid:upload_id>")
@@ -76,7 +74,7 @@ def check_upload(upload_id):
 @app.put("/uploads/<uuid:upload_id>")
 def receive_chunk(upload_id):
     offset = int(request.args["offset"])  # where in the file this chunk belongs
-    chunk = request.get_data()
+    chunk = request.get_data()  # the bytes really do travel here...
     time.sleep(DELAY)  # pretend the internet is slow: this thread just WAITS here
 
     with write_lock:
@@ -86,13 +84,10 @@ def receive_chunk(upload_id):
         if offset != info["received"] or offset + len(chunk) > info["size"]:
             # Wrong piece. Tell the sender where to continue from.
             return jsonify(info), 409
-        part = PARTS / f"{upload_id}.part"
-        with part.open("ab") as f:
-            f.write(chunk)
-        received = offset + len(chunk)
+        received = offset + len(chunk)  # ...and then we drop them. Nothing is saved.
         done = received == info["size"]
-        if done:
-            part.rename(DONE / f"{str(upload_id)[:8]}_{info['name']}")
+        info.update(received=received, done=done)
+        (STATE / f"{upload_id}.json").write_text(json.dumps(info))
 
     print(f"CHUNK  {info['name']}  {received}/{info['size']} bytes  "
           f"by thread {threading.current_thread().name}", flush=True)

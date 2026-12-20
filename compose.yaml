@@ -5,8 +5,3 @@ services:
       - "127.0.0.1:8000:8000"   # your laptop's door 8000 -> container's door 8000
     environment:
       NETWORK_DELAY_MS: "200"   # pretend internet delay for every chunk
-    volumes:
-      - uploads:/data           # keep files even if the container is deleted
-
-volumes:
-  uploads:

@@ -23,8 +23,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app.py index.html experiment.py ./
 COPY --from=ui /ui/dist ./ui_dist
 
-# Save uploads here (compose.yaml attaches a volume to this folder)
-ENV DATA_DIR=/data
+# Tiny progress notes go here. No file contents are ever saved.
+ENV STATE_DIR=/tmp/state
 
 # What to run when the container starts: 1 process with 16 threads
 CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "1", "--threads", "16", "app:app"]
