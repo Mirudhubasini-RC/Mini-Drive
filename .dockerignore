@@ -1,0 +1,7 @@
+data/
+__pycache__/
+.git/
+README.md
+ui/node_modules/
+ui/dist/
+venv/

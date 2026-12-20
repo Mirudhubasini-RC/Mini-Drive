@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini uploader</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 680px; margin: 40px auto; padding: 0 16px; color: #1d2430; background: #fff; }
+  .controls { display: grid; gap: 14px; padding: 16px; border: 1px solid #c9d0da; border-radius: 8px; }
+  button { font: inherit; padding: 8px 16px; border: 1px solid #1d4ed8; border-radius: 6px; background: #1d4ed8; color: #fff; cursor: pointer; }
+  button.second { background: #fff; color: #1d4ed8; }
+  button:disabled { opacity: .45; cursor: default; }
+  .file { margin: 14px 0; }
+  .row { display: flex; justify-content: space-between; gap: 12px; }
+  .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  progress { width: 100%; height: 12px; accent-color: #1d4ed8; }
+  #result { font-weight: 600; }
+</style>
+</head>
+<body>
+  
+<h1>Mini uploader</h1>
+<p>Pick several files, then upload them with 1 at a time and again with 4 at a time. Compare the seconds.</p>
+<div class="controls">
+  <input type="file" id="files" multiple aria-label="Choose files">
+  <label>Files at once: <b id="n">3</b><br>
+    <input type="range" id="limit" min="1" max="6" value="3"></label>
+  <div>
+    <button id="go">Upload</button>
+    <button id="pause" class="second" disabled>Pause</button>
+  </div>
+</div>
+<div id="list"></div>
+<p id="result" aria-live="polite"></p>
+
+<script>
+const CHUNK = 256 * 1024;            // 256 KiB, the same unit Google's docs use
+const $ = id => document.getElementById(id);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let paused = false;
+
+$('limit').oninput = () => $('n').textContent = $('limit').value;
+$('pause').onclick = () => {
+  paused = !paused;
+  $('pause').textContent = paused ? 'Resume' : 'Pause';
+};
+
+function addRow(file) {
+  const div = document.createElement('div');
+  div.className = 'file';
+  div.innerHTML = '<div class="row"><span class="name"></span><span class="state">waiting in line</span></div><progress max="1" value="0"></progress>';
+  div.querySelector('.name').textContent = file.name;
+  $('list').append(div);
+  return (done, text) => {
+    div.querySelector('progress').value = done;
+    div.querySelector('.state').textContent = text;
+  };
+}
+
+async function uploadOne(file, show) {
+  const start = await fetch('/uploads', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({name: file.name, size: file.size})
+  });
+  if (!start.ok) throw new Error('could not start');
+  const {id} = await start.json();
+  let offset = 0, done = false, failures = 0;
+
+  while (!done) {
+    while (paused) { show(offset / file.size, 'paused'); await wait(200); }
+    try {
+      const piece = file.slice(offset, offset + CHUNK);
+      const res = await fetch(`/uploads/${id}?offset=${offset}`, {method: 'PUT', body: piece});
+      if (!res.ok && res.status !== 409) throw new Error('server said ' + res.status);
+      const answer = await res.json();
+      offset = answer.received; done = answer.done; failures = 0;
+      show(file.size ? offset / file.size : 1, done ? 'done' : Math.round(100 * offset / file.size) + '%');
+    } catch (err) {
+      // Wait longer after each failure (1s, 2s, 4s...), then ask where to continue.
+      if (++failures > 8) throw err;
+      show(offset / file.size, 'connection lost, retrying');
+      await wait(Math.min(1000 * 2 ** (failures - 1), 10000));
+      try { offset = (await (await fetch('/uploads/' + id)).json()).received ?? offset; } catch {}
+    }
+  }
+}
+
+$('go').onclick = async () => {
+  const files = [...$('files').files];
+  if (!files.length) { $('result').textContent = 'Choose some files first.'; return; }
+  $('list').innerHTML = ''; $('result').textContent = '';
+  $('go').disabled = true; $('pause').disabled = false;
+  const queue = files.map(f => ({file: f, show: addRow(f)}));
+  const limit = Number($('limit').value);
+  let failed = 0;
+  const t0 = performance.now();
+
+  // Each "worker" takes the next file from the line until the line is empty.
+  async function worker() {
+    while (queue.length) {
+      const job = queue.shift();
+      try { await uploadOne(job.file, job.show); }
+      catch { failed++; job.show(0, 'failed'); }
+    }
+  }
+  await Promise.all(Array.from({length: limit}, worker));
+
+  const secs = ((performance.now() - t0) / 1000).toFixed(1);
+  $('result').textContent = `${files.length - failed} of ${files.length} files uploaded in ${secs} seconds, ${limit} at a time.`;
+  $('go').disabled = false; $('pause').disabled = true;
+};
+</script>
+</body>
+</html>
